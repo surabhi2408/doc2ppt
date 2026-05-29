@@ -1,0 +1,21 @@
+\chapter{Literature Review}
+
+\section{Document Layout Analysis (DLA) and PDF Geometry}
+Document Layout Analysis is a critical step in document processing pipelines. Academic papers present unique layout challenges, featuring dense double-column text, multi-line mathematical proofs, and floating tables. Standard text parsers read character streams sequentially from the PDF's binary data, causing severe layout scrambling by reading columns horizontally. Advanced layout-aware parsers extract the exact 2D coordinates $(x_0, y_0, x_1, y_1)$ of each text block, allowing mathematical sorting algorithms to preserve the logical reading order.
+
+\section{Abstractive Text Summarization and LLM Constraints}
+The introduction of the Transformer architecture (Vaswani et al.) shifted natural language processing from extractive methods to generative, abstractive summarization. While abstractive summaries maintain high coherence, generative models suffer from a major drawback in academic domains: \textbf{Hallucination}. Falsely synthesizing a technical metric or benchmark in an M.Tech evaluation ruins scholarly credibility, necessitating strict retrieval-grounded constraints.
+
+\section{Retrieval-Augmented Generation (RAG) and Chunking Bottlenecks}
+Retrieval-Augmented Generation (RAG) grounds LLMs by retrieving relevant text blocks. However, standard RAG systems suffer from critical chunking bottlenecks:
+\begin{itemize}
+    \item \textbf{Naive Chunking}: Splitting text strictly by character length breaks mathematical equations and sections.
+    \item \textbf{Intra-Document Isolation}: RAG systems search only within the target PDF, ignoring the external scientific context.
+\end{itemize}
+Decify solves these bottlenecks by using coordinate-based section slicing and introducing inter-document RAG.
+
+\section{Knowledge Graphs and Semantic Academic Networks}
+Knowledge Graphs (KGs) represent structured semantic relations between entities. Research from the Allen Institute for AI shows that representing literature as a network of claims, concepts, and citations is highly superior for scholarly reasoning. Decify leverages KGs to map exactly how the target paper's methods relate to cited papers, allowing the LLM to synthesize slides with deep bibliographic awareness.
+
+\section{Automated Presentation Generation (APG) Systems}
+Commercial APG systems focus heavily on high-level templates and business marketing, prioritizing design over content precision. When fed scientific papers, they generate vague, ungrounded bullet points. Decify bridges this gap by prioritizing factual fidelity, mathematical structure, and academic citation grounding.

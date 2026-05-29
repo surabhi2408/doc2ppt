@@ -1,0 +1,37 @@
+\chapter{Methodology}
+
+\section{Phase 1: Multi-Column PDF Decomposition}
+The core of the Decify pipeline begins with a robust decomposition of the source PDF. Academic papers are notoriously difficult to parse due to their non-linear layouts, tables, and mathematical notations. Our methodology utilizes the \texttt{PyMuPDF} (MuPDF) engine to perform coordinate-based extraction.
+\begin{itemize}
+    \item \textbf{Geometric Normalization}: Instead of treating the document as a flat stream of characters, the system analyzes the bounding boxes of each text block. This allows for the correct reordering of multi-column text, ensuring that the "reading order" is preserved during synthesis.
+    \item \textbf{Heuristic Cleaning}: We implement a regex-based cleaning layer that identifies and removes common PDF artifacts such as running headers, page numbers, and fragmented equations that would otherwise contaminate the LLM's context window.
+\end{itemize}
+
+\section{Phase 2: Scholarly Context and Citation Discovery}
+The most significant departure of Decify from traditional summarizers is its external discovery phase. 
+\subsection{Bibliography Isolation}
+The system scans the final sections of the document to identify the "References" or "Bibliography" block. Using pattern matching for IEEE (numeric) and APA (author-year) formats, the system extracts the metadata of the cited papers.
+\subsection{Semantic Scholar Integration}
+Once citations are identified, Decify executes asynchronous HTTP requests to the Semantic Scholar API. We fetch the \textit{Abstract}, \textit{Influence Score}, and \textit{Paper DOI} for the top 5 most cited foundational works. This step transforms the input from a single document into a scholarly cluster.
+
+\section{Phase 3: Relational Knowledge Graph Construction}
+The "Knowledge Builder" module is the cognitive heart of the system. It transforms disparate text chunks into a unified semantic graph.
+\begin{itemize}
+    \item \textbf{Atomic Claim Extraction}: The LLM is tasked with identifying "Atomic Claims"—the smallest unit of technical truth within an abstract. 
+    \item \textbf{Graph Topology}: Nodes represent papers (the core paper and its citations), and edges represent logical relationships. We define a set of relationship types: \textit{BuildsOn}, \textit{Improves}, \textit{AddressesWeakness}, and \textit{UsesArchitecture}. 
+\end{itemize}
+This graph is represented internally as a JSON-linked structure, which serves as the primary grounding context for the subsequent slide generation.
+
+\section{Phase 4: Synthesis via Citation-Grounded Prompting}
+The synthesis phase uses a "Double-Grounded" prompt harness. The LLM receives:
+\begin{enumerate}
+    \item The normalized text of a specific section (e.g., Methodology).
+    \item The relevant slice of the Knowledge Graph (e.g., how this Methodology relates to Citation X).
+\end{enumerate}
+This ensures that when the system generates a bullet point about a technique, it can explicitly state: "Building on the transformer architecture introduced by Vaswani et al..." instead of simply stating "We use transformers."
+
+\section{Phase 5: Multimodal Asset Integration}
+\subsection{Figure Extraction and Placement}
+The system identifies "high-density" image blocks (typically diagrams and charts) within the PDF. Using the geometric coordinates, these assets are extracted as PNG files and mapped to the relevant slides based on their proximity to the text being summarized.
+\subsection{Audio Synthesis and XML Injection}
+The final phase converts the textual speaker notes into neural audio. We use the \texttt{Edge-TTS} engine to generate high-fidelity MP3 streams. These are not stored as external files but are injected into the native \texttt{.pptx} binary structure using direct ZIP-manipulation techniques, resulting in a self-contained, narrated presentation.

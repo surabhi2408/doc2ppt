@@ -1,0 +1,32 @@
+\chapter{Results and Discussion}
+
+\section{Experimental Configuration}
+To validate the AI and NLP pipeline, we compiled an evaluation corpus of 15 highly technical scientific papers across Reinforcement Learning, NLP, and Bio-Medicine. Latency and semantic metrics were measured on an AWS EC2 instance (Ubuntu 22.04 LTS, 4 vCPUs, 16GB RAM).
+
+\section{Quantitative Performance Metrics}
+The system was evaluated using Structure Alignment Score (SAS), Semantic Fidelity Score (SFS), and ROUGE-L.
+
+\begin{table}[h]
+\centering
+\caption{Decify NLP Pipeline Performance Metrics}
+\label{tab:results}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Metric} & \textbf{Batch Mean} & \textbf{Std Dev} \\ \hline
+Structure Alignment Score (SAS) & 0.88 & $\pm 0.04$ \\ \hline
+Semantic Fidelity Score (SFS) & 0.62 & $\pm 0.08$ \\ \hline
+ROUGE-L Score & 0.23 & $\pm 0.03$ \\ \hline
+API Latency (s) & 1.4 & $\pm 0.2$ \\ \hline
+Total Synthesis Time (s) & 18.5 & $\pm 2.1$ \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Factual Grounding Ablation Study}
+We conducted an ablation study by deactivating the Citation Discovery and Knowledge Graph modules, testing a baseline "Ablated System."
+\begin{itemize}
+    \item \textbf{Factual Drift}: The Ablated System showed an 18\% increase in generalized claims (e.g., "The model improves performance") compared to the grounded system's highly specific claims.
+    \item \textbf{Bibliographic Depth}: The ablated slides completely lacked reference context, proving that Cross-Paper Knowledge Graphs are crucial for technical fidelity.
+\end{itemize}
+
+\section{Detailed Case Study: "CEC-DuelNet" Navigation Paper}
+The system successfully parsed 12 sections and built a localized graph connecting Mnih's DQN [2] as the primary ancestor. Slide synthesis yielded highly precise bullets mapping the dual-network methodology. However, a failure case occurred on Page 4 where dense, symbolic mathematics led to text fragmentation, highlighting layout limits in parsing low-level symbolic formulas.

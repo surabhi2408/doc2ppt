@@ -1,0 +1,36 @@
+\chapter{Introduction}
+
+\section{The Paradigm of Academic Information Overload}
+The 21st century has witnessed an unprecedented explosion in scientific publishing. With the advent of digital repositories such as arXiv, ResearchGate, and PubMed, the volume of scholarly papers released daily has surpassed the cognitive capacity of individual researchers. In fields like Artificial Intelligence and Bio-Medicine, the "doubling time" of knowledge is now measured in months rather than years. This state of information overload has created a significant bottleneck in the dissemination of knowledge. Researchers, graduate students, and industry professionals are often submerged in a sea of dense, multi-column PDFs, each requiring hours of focused attention to synthesize.
+
+\section{The presentation Bottleneck}
+Scientific communication is not limited to reading; it relies heavily on presentation. The transition from a static PDF manuscript to a dynamic, presentation-ready slide deck is a cornerstone of academic discourse. However, this transition is currently a manual, labor-intensive process. A typical 10-page research paper can take an experienced researcher between 4 to 8 hours to convert into a high-quality PowerPoint presentation. This time is spent on:
+\begin{itemize}
+    \item \textbf{Content Distillation}: Identifying the core contributions amidst methodology and mathematical proofs.
+    \item \textbf{Structural Mapping}: Aligning the narrative flow of a paper to a slide-by-slide sequence.
+    \item \textbf{Visual Engineering}: Extracting figures and ensuring they are contextually relevant to the bullet points.
+    \item \textbf{Narration Prep}: Drafting speaker notes that explain complex theorems to an audience.
+\end{itemize}
+
+\section{Motivation: Beyond Simple Summarization}
+Current automated summarization tools (such as ChatGPT or basic PDF wrappers) approach this problem through "Flat Text Processing." They treat the paper as an isolated string of tokens, ignoring the hierarchical and relational nature of academic work. This leads to summaries that lack "scholarly authority." A summary that doesn't acknowledge a paper's foundational citations is essentially incomplete. This research is motivated by the need for a **Citation-Grounded** system—one that understands not just what a paper says, but where it stands in the global research graph.
+
+\section{Problem Statement}
+The core challenge addressed in this thesis is the "Fidelity-Context Gap" in automated presentation generation. Existing Large Language Model (LLM) based systems suffer from:
+\begin{enumerate}
+    \item \textbf{Contextual Decontextualization}: The loss of meaning when a technical claim is extracted without its supporting citation or mathematical grounding.
+    \item \textbf{Multi-column Parsing Errors}: The failure of traditional OCR/text-extraction tools to correctly sequence text in complex academic layouts.
+    \item \textbf{Static Output Limitations}: The inability of generated slides to provide an interactive or narrated experience that mimics a human presenter.
+\end{enumerate}
+
+\section{Proposed Solution: The Decify Framework}
+This thesis proposes \textbf{Decify}, a next-generation research architecture designed to "Let the Paper Speak." Decify is not a simple summarizer; it is a **Knowledge Distillation Engine**. It utilizes a 5-phase pipeline to parse, ground, synthesize, and narrate presentations. By integrating the Semantic Scholar Academic Graph, Decify builds a cross-paper context that ensures every generated slide is factually grounded and academically authoritative.
+
+\section{Objectives and Scope}
+The primary objectives of this research are:
+\begin{itemize}
+    \item To engineer a robust **Geometric PDF Parser** capable of navigating complex multi-column academic layouts.
+    \item To implement a **Citation Discovery Module** that fetches and analyzes external abstracts to provide scholarly context.
+    \item To develop a **Relational Knowledge Graph Builder** that maps claims, entities, and cross-paper logical edges.
+    \item To validate the framework using a multi-dimensional metric suite (Structure Alignment, Semantic Fidelity, and Readability).
+\end{itemize}

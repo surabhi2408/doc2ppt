@@ -1,0 +1,29 @@
+\chapter{Implementation}
+
+\section{Enterprise Backend: FastAPI and Asynchronous Workers}
+The Decify backend is engineered for high-concurrency and reliability. We chose **FastAPI** due to its native support for \texttt{async/await} and its high performance relative to Flask or Django.
+\begin{itemize}
+    \item \textbf{Background Job Tracker}: Since a full pipeline execution can take between 30 to 60 seconds, we implemented a RAM-based Job Tracker. This allows the system to handle multiple users simultaneously without blocking the main event loop.
+    \item \textbf{API Endpoints}: We expose several RESTful endpoints, including \texttt{/api/upload}, \texttt{/api/status/{job\_id}}, and \texttt{/api/chat} for interactive refinement.
+\end{itemize}
+
+\section{AI Orchestration: Amazon Bedrock and Mistral Large}
+For the reasoning core, we utilize **Amazon Bedrock**.
+\begin{itemize}
+    \item \textbf{Mistral Large Model}: We selected Mistral Large for its superior performance in technical synthesis tasks. We found that it handles mathematical context and complex sentence structures more reliably than smaller 7B or 13B models.
+    \item \textbf{Retry Logic and Rate Limiting}: To handle the strict rate limits of cloud-based LLM providers, we implemented a jitter-based exponential backoff strategy in our \texttt{models/mistral\_llm.py} module.
+\end{itemize}
+
+\section{Frontend Design: The "Zero-NPM" Mandate}
+A significant architectural decision was the refusal to use heavy frontend frameworks like React or Vue. 
+\begin{itemize}
+    \item \textbf{Rationale}: By utilizing Vanilla JavaScript and CSS3, we eliminated the overhead of a node-modules dependency tree. This ensures that the application is exceptionally fast and can be deployed in restricted environments with no internet-facing build steps.
+    \item \textbf{Glassmorphism and UI/UX}: The interface utilizes a "Obsidian-Glass" aesthetic, featuring semi-transparent panels and real-time telemetry widgets that provide a premium research experience.
+\end{itemize}
+
+\section{Interactive Refinement Bridge}
+One of the most complex implementation challenges was the "Chat-to-Slide" refinement system.
+\begin{itemize}
+    \item \textbf{Semantic Routing}: When a user "chats" with a slide, the system identifies which Knowledge Graph node is being referenced.
+    \item \textbf{Partial Reconstruction}: Instead of regenerating the entire deck, the backend executes a "partial redraw," updating only the target slide's XML while preserving the rest of the presentation.
+\end{itemize}

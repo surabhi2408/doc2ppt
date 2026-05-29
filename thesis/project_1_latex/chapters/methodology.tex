@@ -1,0 +1,32 @@
+\chapter{Methodology}
+
+\section{Phase 1: Coordinate-Aware Multi-Column PDF Decomposition}
+The pipeline starts by parsing the raw PDF coordinates using the \texttt{PyMuPDF} library:
+\begin{enumerate}
+    \item \textbf{Geometric Sorting}: Decify analyzes the bounding boxes $(x_0, y_0, x_1, y_1)$ of all text blocks. For pages classified as double-column, blocks are separated based on their horizontal center relative to the page midpoint $X_{mid}$:
+    \begin{equation}
+    \text{Column}(Block) = \begin{cases} 
+    \text{Column 1} & \text{if } x_c < X_{mid} \\ 
+    \text{Column 2} & \text{if } x_c \ge X_{mid} 
+    \end{cases}
+    \end{equation}
+    Sorted blocks are then sequenced vertically.
+    \item \textbf{Noise Filtering}: Regular expressions strip running page numbers, journal metadata, and in-text citation brackets to prevent context contamination.
+\end{enumerate}
+
+\section{Phase 2: Bibliographic Ingestion and Scholarly API Discovery}
+To enrich the local paper with scientific context:
+\begin{itemize}
+    \item \textbf{References Isolation}: The engine isolates the references block using regex heading matches and parses individual citations.
+    \item \textbf{Asynchronous Discovery}: The system queries the Semantic Scholar API concurrently to fetch the \textit{Abstract}, \textit{Influence Score}, and metadata for the top 5 most highly cited references.
+\end{itemize}
+
+\section{Phase 3: Cross-Paper Relational Knowledge Graph Construction}
+The \texttt{Knowledge Builder} module structures this unstructured data into a queryable semantic network:
+\begin{itemize}
+    \item \textbf{Atomic Claim Extraction}: The LLM extracts atomic claims from paper abstracts.
+    \item \textbf{Directed Semantic Edges}: Relationships are established: \textit{BuildsOn} (builds on models/formulas), \textit{AddressesWeakness} (fixes a computational drawback), or \textit{UsesArchitecture} (shares structural layouts).
+\end{itemize}
+
+\section{Phase 4: Double-Grounded LLM Prompting Harness}
+Slide content is synthesized using a double-grounded prompt structure. The LLM receives the sorted local section text (Context A) and the relevant sub-graph detailing the citations connected to this section (Context B). This forces the LLM to write citation-aware statements: "Building on Mnih's reinforcement learning framework [2], our methodology introduces..."

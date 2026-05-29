@@ -1,0 +1,28 @@
+\chapter{Conclusion and Future Work}
+
+\section{Summary of Research}
+This thesis presented \textbf{Decify}, a novel architectural framework for the automated generation of grounded, narrated research presentations. By addressing the limitations of standard Large Language Model (LLM) summarization—specifically hallucination and contextual isolation—Decify demonstrates that a \textit{Citation-Grounded Knowledge Graph} significantly improves the factual authority and semantic fidelity of generated slides. The integration of neural narration further provides a high-fidelity multimodal artifact that "lets the paper speak."
+
+\section{Major Contributions}
+The primary contributions of this work are:
+\begin{enumerate}
+    \item The design of a 5-phase pipeline that automates the transition from dense PDF to narrated PPTX.
+    \item The implementation of a citation discovery engine that leverages external scholarly networks (Semantic Scholar) for grounding.
+    \item The development of a "Zero-NPM" glassmorphic dashboard for real-time AI workload telemetry.
+    \item A comprehensive evaluation showing a Structure Alignment Score of 0.88 and significant improvements in technical accuracy through KG construction.
+\end{enumerate}
+
+\section{Future Work}
+While Decify establishes a robust foundation for automated academic distillation, several avenues for future research exist:
+
+\subsection{Transition to Component-Based Frameworks}
+The current frontend is built using Vanilla JavaScript to maximize performance and minimize dependencies. As the system scales to include more complex "Human-in-the-Loop" interactions and collaborative editing features, transitioning the interface to a component-based framework like \textbf{React} or \textbf{Next.js} would be beneficial. This would allow for more robust state management and a more modular development lifecycle.
+
+\subsection{Multi-Document Synthesis}
+Future iterations could support the ingestion of multiple related papers simultaneously, allowing for the generation of "Literature Review" presentations that synthesize claims across an entire research field rather than a single document.
+
+\subsection{Enhanced Visual Synthesis}
+Integrating multimodal LLMs (such as GPT-4o or Claude 3.5 Sonnet) could allow for even more sophisticated image extraction and the automated generation of high-quality vector diagrams based on the paper's methodology.
+
+\subsection{Custom Neural Voices}
+Allowing researchers to clone their own voices using few-shot neural cloning techniques could provide a more personalized narration experience for academic presentations.

@@ -1,0 +1,271 @@
+================================================================================
+          DECIFY / VOXSLIDE COMPREHENSIVE PROJECT GUIDE & WORKFLOW
+================================================================================
+
+This document provides a complete, production-grade technical breakdown of the
+Decify (VoxSlide) project. It outlines the core system design, component details, 
+step-by-step pipeline execution, specific tools utilized, exception handling 
+methodologies, and fallback strategies.
+
+--------------------------------------------------------------------------------
+1. HIGH-LEVEL PROJECT OBJECTIVE & MOTIVATION
+--------------------------------------------------------------------------------
+Research papers are dense, double-column, and mathematically complex. Translating 
+them into professional, narrated presentations is labor-intensive and error-prone. 
+Standard automated tools face three failures:
+  - Scrambled Reading Order: Standard text parsers read across double columns, 
+    scrambling the sentences.
+  - Vague Summaries: Generative AI often produces generic descriptions that lack 
+    technical precision and hallucinate metrics.
+  - Voiceless Slides: Slide creators generate locked formats (like static PDFs)
+    without high-quality, editable structures or vocal narrations.
+
+Decify solves this by re-ordering column text using coordinate geometry math, 
+grounding summaries in the local section text to ensure empirical correctness, 
+compiling native OpenXML PPTX slides, and unzipping the PPTX container to inject 
+autoplaying neural speech streams.
+
+--------------------------------------------------------------------------------
+2. COMPONENT MODULES & DIRECTORY STRUCTURE
+--------------------------------------------------------------------------------
+The project is divided into logical folders separating layout sorting, LLM reasoning, 
+PowerPoint compilation, voice generation, and user interfaces:
+
+- app.py
+  Streamlit front-end UI. Serves as a dashboard where researchers drag-and-drop
+  PDFs, view live slide plans, check progress widgets, and interact with the 
+  refinement chat interface.
+  
+- main_api.py
+  FastAPI server exposing REST endpoints (/api/generate, /api/status, /api/chat, 
+  /api/update). Employs background threads (BackgroundTasks) to run long pipelines 
+  without locking HTTP requests.
+  
+- paper2slides.py
+  Orchestrator for the CLI mode. Houses the conversational slide search engine, 
+  section semantic routing, and slide node splice/rebuild loop.
+  
+- paper2ppt_cli.py
+  Primary pipeline orchestration harness. Manages PDF coordinate loading, splits 
+  sections, extracts images, and passes contextual text to the LLM.
+  
+- models/mistral_llm.py
+  Amazon Bedrock integration. Connects to Mistral Large or Claude. Features 
+  automatic payloads format handlers, client instantiation, and adaptive retry 
+  jitter loops.
+  
+- paper2ppt_core/io.py
+  Coordinate extractor using PyMuPDF. Sorts character streams by column buckets.
+  
+- paper2ppt_core/sections.py
+  Boundary parser. Identifies section headers (Introduction, Method, etc.) 
+  and filters out author affiliations, addresses, and copyright noise.
+  
+- paper2ppt_core/pptx_builder.py
+  Direct OpenXML compiler. Configures layouts, sets color palettes, resizes images 
+  to fit side-by-side columns, and computes text length parameters to adjust font size.
+  
+- paper2ppt_core/tts.py
+  Offline fallback TTS module. Runs pyttsx3, macOS say, or online gTTS sequentially 
+  if neural edge-tts fails.
+  
+- ppt_narration_project/main.py
+  Narration coordinator. Unpacks slides, checks local JSON caches, routes scripts, 
+  and runs voiceovers.
+  
+- ppt_narration_project/tts_generator.py
+  Asynchronous neural text-to-speech engine using edge-tts to save slide WAV/MP3 files.
+  
+- ppt_narration_project/ppt_audio_embedder.py
+  Binary injector. Unzips PPTX, drops MP3s, edits XML relationships, and repacks.
+
+--------------------------------------------------------------------------------
+3. STEP-BY-STEP WORKFLOW PIPELINE
+--------------------------------------------------------------------------------
+
++------------------------------------------------------------------------------+
+| Raw PDF Ingestion                                                            |
+|   User drops a PDF into the Streamlit / FastAPI UI. The request immediately  |
+|   resolves, returning a Job UUID while spawning a background thread.         |
++------------------------------------------------------------------------------+
+                                       |
+                                       v
++------------------------------------------------------------------------------+
+| Phase 1: Coordinate-Aware Reading Order Sort                                 |
+|   - PyMuPDF reads each block's bounding box: Rect = (x0, y0, x1, y1).        |
+|   - Blocks are grouped based on the page horizontal midpoint (X_mid).        |
+|   - Blocks in Left Column (x_center < X_mid) and Right Column are sorted    |
+|     vertically (by y0) and merged, preserving the column reading flow.       |
+|   - Regex filters clean out inline brackets [1, 2], footers, page numbers,   |
+|     and copyright text.                                                      |
++------------------------------------------------------------------------------+
+                                       |
+                                       v
++------------------------------------------------------------------------------+
+| Phase 2: Section Boundary Splitting                                          |
+|   - Text is scanned for transitions matching strict heading boundaries       |
+|     (e.g., Abstract, Introduction, Method, Experiments, Conclusion).         |
+|   - Blocks are routed into section dictionaries containing clean strings.    |
+|   - Affiliation and institutional lines (university, email, tel) are ignored.|
++------------------------------------------------------------------------------+
+                                       |
+                                       v
++------------------------------------------------------------------------------+
+| Phase 3: Grounded LLM Prompting                                              |
+|   - The Bedrock client runs a highly structured, low-temperature prompt.     |
+|   - Grounding Context: Sorted local section text.                            |
+|   - Constraint: The LLM is instructed to strictly extract facts and metrics  |
+|     from the provided section text only, preventing hallucinations or vague  |
+|     generalizations.                                                         |
++------------------------------------------------------------------------------+
+                                       |
+                                       v
++------------------------------------------------------------------------------+
+| Phase 4: Slide Compile & Figure Insertion                                    |
+|   - pptx_builder parses the bullet points, applying clean, dark themes.       |
+|   - Checks the slide text boundaries: if text is too long, the system splits  |
+|     the slide into "Slide Title" and "Slide Title (continued)" dynamically.  |
+|   - Matches figures located on the page numbers corresponding to the section |
+|     and inserts them side-by-side with the bullet points.                    |
++------------------------------------------------------------------------------+
+                                       |
+                                       v
++------------------------------------------------------------------------------+
+| Phase 5: Async Speech Synthesis                                              |
+|   - The system generates conversational scripts for each slide.              |
+|   - Edge-TTS calls async tasks in parallel to generate neural MP3 audio      |
+|     streams representing the speaker notes.                                  |
++------------------------------------------------------------------------------+
+                                       |
+                                       v
++------------------------------------------------------------------------------+
+| Phase 6: XML Binary Audio Injection                                          |
+|   - Unzips the generated presentation PPTX archive.                          |
+|   - Moves the raw MP3 files directly into /ppt/media/.                       |
+|   - Appends XML media reference relations (slideX.xml.rels).                 |
+|   - Configures slide behavior actions to trigger autoplay on transition.      |
+|   - Re-compresses the files into a standard, self-playing .pptx presentation.|
++------------------------------------------------------------------------------+
+                                       |
+                                       v
++------------------------------------------------------------------------------+
+| Phase 7: Interactive Slide Refinement Chat                                   |
+|   - Users review slide plans and type chat edits.                            |
+|   - The engine semantic-routes the chat queries to the matching section.     |
+|   - The LLM updates and re-narrates only the targeted slide node.            |
+|   - The engine splices the new slide XML back into the deck in under 8s.     |
++------------------------------------------------------------------------------+
+
+--------------------------------------------------------------------------------
+4. TOOLS & DEPENDENCY MATRIX (WHAT, WHY, HOW)
+--------------------------------------------------------------------------------
+
+- PyMuPDF (fitz)
+  * What: Python binding for the MuPDF layout engine.
+  * Why: Standard extractors discard coordinates and read characters sequentially.
+    PyMuPDF returns bounding boxes, enabling us to sort multi-column PDF layouts.
+  * How: fitz.open(pdf_path) extracts lines, blocks, and shapes with exact coordinate
+    dictionaries (x0, y0, x1, y1).
+
+- python-pptx
+  * What: Native OpenXML parser and generator for PowerPoint presentations.
+  * Why: We need editable slide layouts that can be modified by the user, rather
+    than read-only PDF or web-locked formats.
+  * How: Manipulates the PowerPoint XML structure, adding shapes, text frames, 
+    titles, footers, and slides.
+
+- Edge-TTS (edge-tts)
+  * What: Wrapper around Microsoft Edge's translation neural voices.
+  * Why: Standard offline voice generators sound robotic, while online models
+    like ElevenLabs are costly. Edge-TTS offers human-like neural voices for free.
+  * How: edge_tts.Communicate(text, voice) asynchronously outputs high-fidelity 
+    MP3 audio streams.
+
+- Amazon Bedrock (boto3 integration)
+  * What: Enterprise cloud runtime framework for Large Language Models.
+  * Why: Running large models locally requires heavy GPU memory. Bedrock provides
+    secure, managed, low-latency API access to Mistral Large and Claude.
+  * How: client.invoke_model(...) passes parameterized JSON payloads containing 
+    temperature constraints and system prompts.
+
+- Streamlit
+  * What: Rapid Python-native web interface framework.
+  * Why: To provide a clean web dashboard for testing without writing complex
+    React or Vue frontend apps. Streamlit runs in pure Python.
+  * How: Manages application state and serves widgets, chat panels, upload zones,
+    and download links.
+
+- FastAPI & Uvicorn
+  * What: Asynchronous REST framework and ASGI server.
+  * Why: For headless API deployment, background job queueing, and integration
+    with secondary frontend layers.
+  * How: Runs uvicorn main_api:app, processing requests with async and BackgroundTasks.
+
+--------------------------------------------------------------------------------
+5. EXCEPTION HANDLING & ROBUSTNESS DESIGN
+--------------------------------------------------------------------------------
+
+- LLM Rate Limiting & Throttling
+  * Scenario: In batch generation, sending concurrent requests to Bedrock triggers 
+    "ResourceExhausted" (429 Throttling Exceptions).
+  * Handling: Inside mistral_llm.py, requests are wrapped in an adaptive retry loop
+    configured with jittered exponential backoff:
+      T_sleep = 2^attempt + Uniform(0, 1)
+    Additionally, the boto3 client is initialized with an Config adaptive retry mode 
+    specifying up to 8 max attempts.
+
+- Image Corruption & Truncation
+  * Scenario: PDFs often contain corrupted, truncated, or zero-byte PNG shapes.
+  * Handling: In pptx_builder.py, PIL loading is protected:
+      ImageFile.LOAD_TRUNCATED_IMAGES = True
+    All image processing actions (whitespace cropping, resizing, and aspect fit) 
+    are isolated in try-except statements. If an image fails, a generic white frame 
+    is rendered, preventing a total script crash.
+
+
+--------------------------------------------------------------------------------
+6. FALLBACK STRATEGIES
+--------------------------------------------------------------------------------
+
+- TTS Fallback (tts.py)
+  If edge-tts raises a connection exception (e.g. offline device), the system 
+  falls back to a rule-based layered hierarchy:
+    1. pyttsx3: Offline native text-to-speech. Writes a local WAV file.
+    2. macOS say command: If platform is darwin, executes say -o file.aiff.
+    3. gTTS: Google Web Translate TTS as a final fallback.
+  These audios are converted to compatible formats using ffmpeg checks.
+
+- Summarization Fallback
+  If Amazon Bedrock is unreachable (auth failure or invalid API key), the system
+  falls back to an automated regex/heuristic extractive pipeline:
+    1. Extracts full sentences between 8 and 80 words.
+    2. Runs rewrite_bullet() to strip conjunctions and citation brackets.
+    3. Prioritizes sentences using semantic keyword anchors (problem, model, result).
+    4. Filters out duplicate tokens and structures a 4-bullet slide plan.
+
+- Slide Layout Overflows
+  If the LLM returns bullet points that exceed the physical bounds of the slide:
+    1. text_frame is set to MSO_AUTO_SIZE.TEXT_TO_FIT_SHAPE.
+    2. pptx_builder splits the slides dynamically into chunk blocks (max 4 per slide).
+    3. If there are 8 bullet points, it compiles Slide A (bullets 1-4) and 
+       Slide B (bullets 5-8, titled "Title (continued)"), preserving visual density.
+
+--------------------------------------------------------------------------------
+7. INTERACTIVE REFINEMENT NODE SPLICE ALGORITHM
+--------------------------------------------------------------------------------
+Standard generators are "one-shot" (a single layout error forces a complete 
+rebuild). Decify uses an update splice loop:
+  1. The user asks a question about a slide in the Streamlit panel.
+  2. The system queries find_relevant_section() using token overlap:
+       - Strips stop words (explain, show, slide).
+       - Matches query terms against section headers (Introduction, Method).
+  3. The LLM generates a detailed section explanation and converts it into new bullets.
+  4. The system locates the slide index in slides_plan.
+  5. It deletes all existing slides with that title (including "(continued)" slides).
+  6. It slices the new chunked slides back into slides_plan at the original index.
+  7. pptx_builder rebuilds only the presentation layouts and edge-tts updates 
+     only the modified voice files, repacking the XML tree in under 8 seconds.
+
+================================================================================
+                                 (End of Guide)
+================================================================================

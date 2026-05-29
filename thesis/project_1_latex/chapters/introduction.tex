@@ -1,0 +1,30 @@
+\chapter{Introduction}
+
+\section{Scientific Publishing and Information Overload}
+The 21st century has witnessed an unprecedented explosion in scientific publishing. With the advent of digital repositories such as arXiv, ResearchGate, and PubMed, the volume of scholarly papers released daily has far surpassed the cognitive processing capacity of individual researchers. In high-velocity fields like Artificial Intelligence and Deep Learning, the "doubling time" of state-of-the-art knowledge is now measured in weeks. This information overload creates a significant bottleneck, where researchers and technical professionals spend a high proportion of their time parsing dense, multi-column PDFs.
+
+\section{The Academic Presentation Bottleneck}
+Scientific communication relies heavily on dissemination and presentation. The translation of a dense, 10-page, double-column PDF manuscript into a cohesive, presentation-ready slide deck is a cornerstone of academic discourse. However, this transition is currently a manual, labor-intensive bottleneck, typically requiring between 4 to 8 hours of expert human effort. This overhead is accumulated across content distillation, structural mapping of chapter sequences, layout extraction of visual assets, and speaker note drafting.
+
+\section{Motivation: Moving Beyond Flat Text Summarization}
+Current automated summarization and presentation platforms (such as Gamma or generic PDF-to-slide wrappers) address this challenge using "Flat Text Processing." They treat the target paper as an isolated string of tokens, ignoring the relational and bibliographic context of academic writing. This yields slides that lack scholarly authority. This research is motivated by the need for a \textbf{Citation-Grounded} presentation generation architecture---one that maps the target paper within its global research graph, recognizing how its methodologies and claims build directly upon cited literature.
+
+\section{Problem Statement}
+The central challenge addressed in this thesis is the \textbf{"Fidelity-Context Gap"} in automated presentation generation. Existing LLM-based systems suffer from:
+\begin{enumerate}
+    \item \textbf{Contextual Decontextualization}: The loss of technical precision when a claim is extracted without its mathematical constraints or foundational bibliography.
+    \item \textbf{Multi-Column Layout Scrambling}: The failure of naive text parsers to respect horizontal columns, resulting in scrambled, mixed text.
+    \item \textbf{Factual Hallucinations}: The tendency of open-domain LLMs to synthesize vague, ungrounded, or incorrect claims when summarizing complex research.
+\end{enumerate}
+
+\section{Proposed Solution: Cross-Paper KG Distillation}
+This thesis proposes the data science and NLP core of \textbf{Decify}, featuring a \textit{Retrieval-Augmented Cross-Paper Knowledge Graph Distillation} architecture. Decify decomposes dense PDFs, resolves multi-column geometries, extracts bibliographic citations, queries the Semantic Scholar API, and constructs a localized, relational \textit{Cross-Paper Knowledge Graph}. Utilizing a double-grounded prompting harness, the system anchors generated slides in both local section text and the citation graph, ensuring complete technical accuracy.
+
+\section{Thesis Objectives and Scope}
+The primary objectives of this research are:
+\begin{itemize}
+    \item To engineer a robust, coordinate-aware vertical division text parser for double-column layouts.
+    \item To implement an asynchronous bibliography extraction and Semantic Scholar API query module.
+    \item To develop a Relational Knowledge Graph Builder mapping semantic relationships (\textit{BuildsOn}, \textit{AddressesWeakness}).
+    \item To empirically validate the pipeline's structure, semantic fidelity, and factuality across complex manuscripts.
+\end{itemize}

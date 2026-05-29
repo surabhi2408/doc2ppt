@@ -1,0 +1,95 @@
+\documentclass[12pt, a4paper, oneside]{report}
+
+% --- Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{amsmath}
+
+% --- Formatting ---
+\geometry{top=1in, bottom=1in, left=1.25in, right=1in}
+\onehalfspacing
+\titleformat{\chapter}[display]{\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+
+\begin{document}
+
+% --- TITLE PAGE ---
+\begin{titlepage}
+    \centering
+    \vspace*{1in}
+    {\huge \bf Retrieval-Augmented Cross-Paper Knowledge Graph Distillation for Factual Slide Generation \par}
+    \vspace{1.5in}
+    {\large \it A Thesis Submitted in Partial Fulfillment of the Requirements for the Degree of \par}
+    \vspace{0.5in}
+    {\large \bf MASTER OF TECHNOLOGY \par}
+    {\large in \par}
+    {\large \bf COMPUTER SCIENCE AND ENGINEERING \par}
+    {\large (Specialization: AI \& NLP) \par}
+    \vspace{0.5in}
+    {\large by \par}
+    \vspace{0.2in}
+    {\large \bf HARSH RAJ \par}
+    {\large (Roll No: [Your Roll No]) \par}
+    \vspace{1in}
+    \vspace{0.5in}
+    {\large DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING \par}
+    {\large INDIAN INSTITUTE OF TECHNOLOGY PATNA \par}
+    {\large MAY 2026 \par}
+\end{titlepage}
+
+\pagenumbering{roman}
+
+% --- CERTIFICATE ---
+\newpage
+\chapter*{Certificate}
+This is to certify that the thesis entitled \textbf{"Retrieval-Augmented Cross-Paper Knowledge Graph Distillation for Factual Slide Generation"} submitted by \textbf{Harsh Raj} to the Indian Institute of Technology Patna, for the award of the degree of Master of Technology in Computer Science and Engineering is a record of bona fide research work carried out by him under my supervision and guidance. 
+\vspace{1in}
+\begin{flushright}
+    \textbf{(Signature of Supervisor)} \\
+    [Supervisor Name] \\
+    Professor \\
+    Dept. of CSE, IIT Patna
+\end{flushright}
+
+% --- DECLARATION ---
+\newpage
+\chapter*{Declaration}
+I declare that this written submission represents my ideas in my own words and where others' ideas or words have been included, I have adequately cited and referenced the original sources. I also declare that I have adhered to all principles of academic honesty and integrity and have not misrepresented or fabricated or falsified any idea/data/fact/source in my submission.
+\vspace{1in}
+\begin{flushleft}
+    \textbf{(Signature of the Student)} \\
+    Harsh Raj \\
+    Roll No: [Your Roll No]
+\end{flushleft}
+
+% --- ABSTRACT ---
+\newpage
+\chapter*{Abstract}
+Dense academic literature poses a significant bottleneck for researchers and graduate students. Navigating multi-column, mathematically dense PDFs requires considerable cognitive effort. This thesis presents the AI and NLP core of \textbf{Decify}, a novel architectural framework designed to distill complex research papers into structured, factual presentations. Unlike traditional flat-text summarization tools that ignore the relational and citation context of literature, Decify utilizes a \textit{Retrieval-Augmented Cross-Paper Knowledge Graph Distillation} pipeline. By extracting bibliographic references and dynamically retrieving their abstracts and influence scores via the Semantic Scholar API, the system constructs a localized \textit{Cross-Paper Knowledge Graph}. This graph acts as a double-grounding source for Large Language Models (LLMs) orchestrated via Amazon Bedrock (Mistral Large), ensuring that generated bullet points represent technically precise, citation-grounded claims. Empirical evaluations demonstrate a Structure Alignment Score of 0.88 and a Semantic Fidelity Score of 0.62, proving that structured Knowledge Graph grounding dramatically reduces factual drift and preserves scholarly authority.
+
+% --- TABLE OF CONTENTS ---
+\tableofcontents
+\listoffigures
+\listoftables
+
+\newpage
+\pagenumbering{arabic}
+
+% --- CHAPTERS ---
+\include{chapters/introduction}
+\include{chapters/literature_review}
+\include{chapters/methodology}
+\include{chapters/implementation}
+\include{chapters/results}
+\include{chapters/conclusion}
+
+\bibliographystyle{ieeetr}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,20 @@
+\chapter{Implementation Details}
+
+\section{Layout Normalization Engine (sections.py)}
+The layout-aware parsing is implemented in \texttt{paper2ppt\_core/sections.py}. The engine extracts PDF coordinates, classifies layouts as double-column if block widths are under 45\% of page width, and utilizes a state-machine parser to dynamically slice the text into logical section buckets. Standard heading regex patterns are applied, and matched strings are cleaned using the \texttt{normalize\_heading} function.
+
+\section{Scholarly API and Graph Builder}
+\begin{itemize}
+    \item \textbf{citation\_extractor.py}: Utilizes \texttt{aiohttp} to dispatch parallel asynchronous REST requests to the Semantic Scholar API.
+    \item \textbf{knowledge\_builder.py}: Connects core sections with cited abstracts by executing a semantic co-occurrence matcher, constructing the final cross-paper JSON graph.
+\end{itemize}
+
+\section{Enterprise Bedrock Integration (mistral\_llm.py)}
+The reasoning backend connects to Amazon Bedrock via the \texttt{boto3} SDK:
+\begin{itemize}
+    \item \textbf{Mistral Large}: Configured with a low temperature ($T = 0.2$) and strict schema rules to guarantee highly factual, deterministic summaries.
+    \item \textbf{Jittered Exponential Backoff}: Implements a secure retry loop to handle strict rate limits:
+    \begin{equation}
+    T_{sleep} = 2^{attempt} + \text{Uniform}(0, 1)
+    \end{equation}
+\end{itemize}

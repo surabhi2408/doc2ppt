@@ -1,0 +1,30 @@
+\chapter{Literature Review}
+
+\section{Evolution of Text Summarization}
+The field of text summarization has historically been divided into two paradigms: Extractive and Abstractive.
+
+\subsection{Extractive Summarization}
+Early extractive methods, such as TextRank (Mihalcea et al.), utilized graph-based ranking algorithms to identify salient sentences within a document. While these methods ensure high factual accuracy (as they use the author's original words), they often produce disjointed summaries that lack narrative flow, especially in the context of a PowerPoint slide deck. These algorithms typically rely on lexical overlap and centrality metrics to determine importance, but they struggle with coreference resolution and the "cohesion" required for a high-quality presentation.
+
+\subsection{Abstractive Summarization and the LLM Revolution}
+The introduction of the Transformer architecture (Vaswani et al., 2017) catalyzed a shift toward abstractive summarization. Models like BART, T5, and later GPT-series enabled the synthesis of entirely new sentences that maintain a much higher degree of natural language coherence. However, in the scientific domain, these models are prone to "Hallucination," where the model generates plausible-sounding but technically incorrect metrics or claims. This is particularly dangerous in academic presentations where precision is paramount.
+
+\section{Retrieval-Augmented Generation (RAG)}
+RAG has become the industry standard for grounding AI models in verifiable facts. By combining a dense vector retrieval system with a generative model, RAG ensures that the output is anchored in a specific knowledge base.
+\begin{itemize}
+    \item \textbf{Chunking Strategies}: The effectiveness of RAG depends heavily on how the source PDF is "chunked." Standard recursive character splitting often breaks mathematical equations or technical definitions. Decify addresses this by using structural sectioning.
+    \item \textbf{Limitations in Scholarly NLP}: Traditional RAG is "intra-document"—it only looks at the uploaded file. Decify improves upon this by introducing "inter-document RAG" via citation discovery, effectively expanding the model's knowledge boundary to include foundational research.
+\end{itemize}
+
+\section{Knowledge Graphs and Semantic Networks}
+Knowledge Graphs (KGs) offer a structured alternative to vector databases. By representing research as a network of \textit{Nodes} (Claims/Entities) and \textit{Edges} (Relationships), KGs allow for a deeper understanding of technical causality.
+\begin{itemize}
+    \item \textbf{Scholarly Claim Extraction}: Research by the Allen Institute for AI (Semantic Scholar) has shown that extracting "Atomic Claims" is more effective for cross-paper comparison than standard summarization. Decify utilizes this principle to build its internal claim nodes.
+    \item \textbf{Graph Topology}: Mapping how Paper A builds on Paper B is essential for generating a "Related Work" slide that makes sense to a human audience. This relational context is the core of our "Let the Paper Speak" philosophy.
+\end{itemize}
+
+\section{Automated Presentation Generation (APG)}
+Recent work in APG has focused on "Layout-to-Content" mapping. Tools like Gamma or Tome use AI to generate aesthetic slides but often struggle with the technical rigor required for an IIT-level M.Tech thesis. Most commercial tools focus on marketing or business use cases where "visual flair" is more important than "technical fidelity." Decify bridges this gap by prioritizing **Scholarly Authority** and citation-based grounding over generic templates.
+
+\section{Neural Speech Synthesis in Academia}
+The shift from text-only presentations to narrated multimodal artifacts is supported by the rapid advancement in Neural Text-to-Speech (TTS). Modern models like Edge-TTS utilize deep learning to achieve human-like intonation, which is vital for maintaining audience engagement in automated academic environments. The ability to embed these as hidden audio streams within the PPTX XML structure represents a novel approach to self-contained academic media.
